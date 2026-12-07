@@ -91,3 +91,34 @@ def test_generic_square_is_a_matched_control():
     a, b = enumerate_contexts(tw, 8), enumerate_contexts(gen, 8)
     assert a.contexts == b.contexts
     assert a.n_distinct_targets == b.n_distinct_targets == 12
+
+
+def test_one_zero_chains_carry_no_impossibility_witness():
+    """Example ex:one-zero and its four-symbol analogue (Sections 4.1 and 9.4)."""
+    from predictive import congruence as cg
+    three = cg.layers(cg.markov_gens(cg.ONE_ZERO_3))
+    assert (three["S_p"], three["S_supp"], three["Con(S_p)"]) == (8, 6, 4)
+    assert three["Con(S_p) is a chain"] and three["M3 in Con(S_p)"] == 0
+    four = cg.layers(cg.markov_gens(cg.ONE_ZERO_4))
+    assert (four["S_p"], four["S_supp"], four["Con(S_p)"]) == (10, 6, 7)
+    assert four["M3 in Con(S_p)"] == 1 and four["elements of each M3 above the kernel"] == [1]
+    assert four["Con(S_supp)"] == 3 and four["Con(S_supp) is a chain"]
+
+
+def test_z1r_congruences():
+    from predictive import congruence as cg
+    from predictive import monoid
+    from predictive.processes import get
+    z = cg.layers(monoid.generators(get("z1r").predictive_machine()))
+    assert (z["S_p"], z["S_supp"], z["Con(S_p)"], z["M3 in Con(S_p)"]) == (14, 14, 8, 1)
+
+
+def test_latch_monoids():
+    from predictive import congruence as cg
+    from predictive import monoid
+    from predictive.processes import get
+    for name, points, size, rank in (("act_latch", 6, 15, 2), ("act_latch4", 12, 43, 4), ("act_latchwalk", 10, 71, 2)):
+        pm = get(name).predictive_machine()
+        els = cg.monoid_of(monoid.generators(pm))
+        assert (len(pm), len(els)) == (points, size)
+        assert min(len(set(e[:len(pm)])) for e in els) == rank

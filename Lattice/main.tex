@@ -36,7 +36,7 @@
 
 \title{What Every Exact Predictor Must Compute:\\ Divisibility Lower Bounds from Predictive Monoids}
 \author{Ayur Pulle\\ \small{Dovetail Research}}
-\date{\small August 2026}
+\date{\small December 2026}
 
 \begin{document}
 \maketitle
@@ -56,8 +56,10 @@ Krohn--Rhodes group complexity are bounded accordingly, with the
 bounds attained.  A predictor that stores its whole history shows
 that finiteness cannot be dropped.  For predictors with no recurrent
 state the constraint moves to the function computed: exact
-next-symbol prediction lies in $\mathrm{AC}^0$ when $S_p$ is
-aperiodic and is $\mathrm{NC}^1$-complete when $S_p$ contains a
+next-symbol prediction lies in $\mathrm{AC}^0$ exactly when the
+updates of words of any one length contain no non-trivial group, in
+particular when $S_p$ is aperiodic, and is $\mathrm{NC}^1$-complete
+when $S_p$ contains a
 non-solvable group, so no constant-depth transformer of logarithmic
 precision predicts such a process at all lengths unless
 $\mathrm{TC}^0=\mathrm{NC}^1$.  A word by word companion bounds
@@ -71,11 +73,12 @@ lattice of congruences of $S_p$, the invariant this work began from,
 is also inherited, as an interval, but it is non-distributive already
 for first order Markov chains predicted by storing the last symbol,
 and certifies nothing about internal representations.  We then test
-what training finds.  Small transformers trained to predict processes
-chosen by the class of $S_p$ keep predicting at twice the trained
-length when $S_p$ is aperiodic, including for processes with no
-synchronising word, and do not when $S_p$ contains a non-trivial
-group; solvable and non-solvable groups are not distinguishable.  Linear readouts of
+what training finds.  Small transformers of depth two or more,
+trained to predict processes chosen by the class of $S_p$, keep
+predicting at twice the trained length when $S_p$ is aperiodic,
+including for processes with no synchronising word, and do not when
+$S_p$ contains a non-trivial group; the one non-solvable group tested
+is not distinguishable from the solvable ones.  Linear readouts of
 their activations recover the predictive state and not the element of
 $S_p$ of a stretch of input.
 \end{abstract}
@@ -150,13 +153,14 @@ their effect on the current state, and whether the class of $S_p$
 says anything about what training finds, are empirical questions.
 Section~\ref{sec:experiment} reports an experiment on both, with
 small transformers trained on short histories of processes chosen by
-their monoid.  Three things come out.  The models keep predicting at
-twice the trained length when $S_p$ is aperiodic and do not when
-$S_p$ contains a non-trivial group (at four times the trained length
-one of the five aperiodic processes is erratic), and this is
-aperiodicity and not the presence of a reset
-word, since three processes that are aperiodic with no synchronising
-word behave like the other aperiodic ones.  The line between solvable
+their monoid.  Three things come out.  From depth $2$, the models
+keep predicting at twice the trained length when $S_p$ is aperiodic
+and do not when $S_p$ contains a non-trivial group (at four times the
+trained length one of the five aperiodic processes is erratic), and
+this is aperiodicity and not the presence of a reset word, since
+three processes that are aperiodic with no synchronising word behave
+like the other aperiodic ones; at depth $1$ these three fail.  The
+line between solvable
 and non-solvable groups, which is where the complexity theorem puts
 its conditional impossibility, is not visible: $A_5$ is no harder
 than $S_3$, $S_4$ or $\mathbb Z_2\times\mathbb Z_3$.  And the
@@ -166,8 +170,11 @@ literal symbols already give.  So the dichotomy that training
 respects is aperiodicity of $S_p$.  It is not a circuit class: one of
 the processes has a monoid containing $\mathbb Z_3$ and can still be
 predicted in $\mathrm{AC}^0$, and its models fail like those of the
-groups.  And $S_p$ is present in these networks as the monoid of the
-update they compute and not as a represented quantity.
+groups.  The comparison of solvable with non-solvable groups and
+this last one each rest on a single process.  And $S_p$ is not a
+represented quantity in these networks; where the update a network
+computes on its states could be extracted, which is in every seed for
+three of the ten processes, its monoid is $S_p$.
 
 The state level foundations are classical: identification of histories
 by their conditional future laws, with any equally predictive rival
@@ -232,9 +239,10 @@ The contributions are:
         certificate of entangled features
         (Section~\ref{sec:congruence}),
   \item an experiment on trained transformers, with processes built
-        to have a prescribed monoid: length generalisation follows
-        aperiodicity of $S_p$ and not synchronisation or solvability,
-        and the activations encode states and not monoid elements
+        to have a prescribed monoid: from depth $2$, length
+        generalisation follows aperiodicity of $S_p$ and not
+        synchronisation or, in the one case tested, solvability, and
+        the activations encode states and not monoid elements
         (Section~\ref{sec:experiment}).
 \end{enumerate}
 All code supporting the computations, exact and reproducible, is
@@ -244,8 +252,10 @@ theorem and its corollaries, the syntactic lemma, parts (i) and (ii)
 of Theorem~\ref{thm:transport} with
 Example~\ref{ex:free-predictor}, Theorem~\ref{thm:rank-bound} and
 Proposition~\ref{prop:group-rank}, the linear realisation and
-Theorem~\ref{thm:semidirect} at the level of words, and the
-congruence results of Section~\ref{sec:congruence}.  Group
+Theorem~\ref{thm:semidirect} at the level of words, the
+congruence results of Section~\ref{sec:congruence}, and the lemma of
+Section~\ref{sec:experiment} that a transitive aperiodic
+transformation monoid on a finite set contains a constant map.  Group
 complexity, Theorem~\ref{thm:pred-complexity} and
 Corollary~\ref{cor:transformers} are not formalised.
 
@@ -523,11 +533,11 @@ both sides.
 
 \begin{remark}[Uniformly accurate predictors]
 \label{rem:uniform}
-When $X_p$ is finite, exactness can be weakened.  Fix any metric on
+When $X_p$ is finite, exactness can be weakened.  Fix any metric $\rho$ on
 future laws and let $\gamma>0$ be the least distance between two
 distinct elements of $X_p$.  Suppose an agent satisfies every
 condition of the definition except exactness, and its readout obeys
-$d(F(\delta_u(q_0)),q_u)<\gamma/2$ for every possible $u$.  Then
+$\rho(F(\delta_u(q_0)),q_u)<\gamma/2$ for every possible $u$.  Then
 $q_u$ is the unique element of $X_p$ within $\gamma/2$ of the
 readout, so composing $F$ with rounding to the nearest element of
 $X_p$ gives an exact agent with the same states and updates.  Every
@@ -610,8 +620,8 @@ $\dagger$ both sides are $\dagger$.
 \begin{corollary}
 \label{cor:support-tower}
 Lemma~\ref{lem:descent} applied to $\sigma$ gives a surjective monoid
-homomorphism $S_p\to S_{\mathrm{supp}}$, whose kernel we write
-$\kappa_{\mathrm{supp}}$.  Composing with
+homomorphism $\bar\sigma:S_p\to S_{\mathrm{supp}}$, whose kernel we
+write $\kappa_{\mathrm{supp}}$.  Composing with
 Theorem~\ref{thm:predictor-quotient}, every reachable exact predictive
 agent $A$ has a chain of quotients
 \[
@@ -722,9 +732,11 @@ Then $\tau_2\ne\tau_3$ but $\sigma_2=\sigma_3$, so
 $\kappa_{\mathrm{supp}}\ne\bot$, and $\sigma_1$ is not the identity,
 so $\kappa_{\mathrm{supp}}\ne\top$.  Exact enumeration gives
 $|S_p|=8$ and $|S_{\mathrm{supp}}|=6$, the kernel merging $\tau_2$
-with $\tau_3$ and $\tau_{12}$ with $\tau_{13}$ and nothing else.  Any
-transition matrix with distinct rows and a single zero on the
-diagonal behaves the same way.
+with $\tau_3$ and $\tau_{12}$ with $\tau_{13}$ and nothing else.  On
+any number of symbols, a transition matrix with distinct non-uniform
+rows and a single zero, on the diagonal, has an intermediate kernel
+by the same argument.  The sizes depend on the number of symbols:
+with four symbols they are $|S_p|=10$ and $|S_{\mathrm{supp}}|=6$.
 \end{example}
 
 \section{The syntactic reading and what transports}
@@ -956,7 +968,11 @@ $\mathrm{AC}^0\subseteq\mathrm{ACC}^0\subseteq\mathrm{TC}^0
 unbounded fan-in gates (respectively: and/or, with modular counting
 gates added, with threshold gates added) and of logarithmic-depth
 bounded fan-in families.  A reduction is a constant-depth,
-polynomial-size circuit with oracle gates.
+polynomial-size circuit with oracle gates.  All families are
+non-uniform: one circuit for each input length, with no condition on
+how the circuits are produced.  Lower bounds and hardness are
+therefore stated in their stronger form, and a uniform class is
+contained in the class of the same name.
 
 \begin{proposition}[Prediction and the word problem]
 \label{prop:pred-word}
@@ -1013,11 +1029,11 @@ least distance between two distinct values of $n_p$.
 Assume $X_p$ is finite, and write
 $\tau(\Obs^t)=\{\tau_w:|w|=t\}$.
 \begin{enumerate}[label=(\roman*)]
-  \item Predicting $p$ is in $\mathrm{NC}^1$.  It is in
-        $\mathrm{AC}^0$ if $S_p$ is aperiodic, and in
+  \item Predicting $p$ is in $\mathrm{NC}^1$, and in
         $\mathrm{ACC}^0$ if every subgroup of $S_p$ is solvable.
-  \item If for some $t$ the set $\tau(\Obs^t)$ contains a nontrivial
-        group, then predicting $p$ is not in $\mathrm{AC}^0$.
+  \item Predicting $p$ is in $\mathrm{AC}^0$ if and only if for no
+        $t$ does the set $\tau(\Obs^t)$ contain a nontrivial group.
+        In particular it is in $\mathrm{AC}^0$ if $S_p$ is aperiodic.
   \item If $S_p$ contains a non-solvable group, then predicting $p$
         is $\mathrm{NC}^1$-complete.
 \end{enumerate}
@@ -1026,11 +1042,30 @@ $\tau(\Obs^t)=\{\tau_w:|w|=t\}$.
 \begin{proof}
 (i) By Proposition~\ref{prop:pred-word}(i), predicting $p$ reduces to
 the word problem of the finite monoid $S_p$, which is in
-$\mathrm{NC}^1$, in $\mathrm{AC}^0$ for aperiodic monoids, and in
-$\mathrm{ACC}^0$ for monoids all of whose subgroups are solvable
+$\mathrm{NC}^1$, and in $\mathrm{ACC}^0$ for monoids all of whose
+subgroups are solvable
 \cite{BarringtonTherien1988,BarringtonEtAl1992}.
 
-(ii) Let $G\subseteq\tau(\Obs^t)$ be a nontrivial group with identity
+(ii) Suppose no $\tau(\Obs^t)$ contains a nontrivial group.  A
+regular language is in $\mathrm{AC}^0$ exactly when its syntactic
+morphism $\eta$ is quasi-aperiodic, meaning that no $\eta(\Obs^t)$
+contains a nontrivial group \cite{BarringtonEtAl1992}.  For
+$s\in S_p$ let $W_s=\{w:\tau_w=s\}$.  Its syntactic morphism is
+$\eta=\pi\circ\tau$ for a surjective homomorphism $\pi$ defined on
+$S_p$, and we show that $\eta$ is quasi-aperiodic.  Fix $t$ and write
+$T=\tau(\Obs^t)$.  The sets $T^j=\tau(\Obs^{tj})$ are eventually
+periodic in $j$, so $T^{2k}=T^k$ for some $k\ge1$, and $T^k$ is a
+semigroup.  If $G\subseteq\pi(T)$ were a nontrivial group, then
+$G=G^k\subseteq\pi(T^k)$, and the semigroup $T^k\cap\pi^{-1}(G)$
+would map onto $G$ and so contain a group mapping onto $G$, by the
+argument in the proof of Theorem~\ref{thm:transport}(i).  That is a
+nontrivial group inside $\tau(\Obs^{tk})$, which was excluded.  So
+every $W_s$ is in $\mathrm{AC}^0$, the word problem of $S_p$ is the
+finitely many membership questions $w\in W_s$, and predicting $p$
+reduces to it by Proposition~\ref{prop:pred-word}(i).  An aperiodic
+monoid contains no nontrivial group at all.
+
+Conversely, let $G\subseteq\tau(\Obs^t)$ be a nontrivial group with identity
 $e$, and let $g\in G$ have prime order $r$.  Choose words $w_e,w_g$
 of length $t$ with $\tau_{w_e}=e$ and $\tau_{w_g}=g$.  Given bits
 $b_1,\ldots,b_n$, substitute $w_g$ for each $1$ and $w_e$ for each
@@ -1063,8 +1098,8 @@ $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$ reductions
 \cite{Barrington1989}.
 \end{proof}
 
-The hypothesis of (ii) is about words of equal length, and it cannot
-be weakened to ``$S_p$ is not aperiodic''.  In
+The condition in (ii) is about words of equal length, and it is not
+the condition that $S_p$ is aperiodic.  In
 Example~\ref{ex:free-predictor}, $S_p$ is the two-element group, but
 $\tau(\Obs^t)$ is a single element for every $t$, and the process is
 predicted by a function of the input length alone.  The proof of
@@ -1077,8 +1112,8 @@ Table~\ref{tab:classes} summarises.
 \hline
 Condition on $S_p$ & Predicting $p$ & Source\\
 \hline
-aperiodic & in $\mathrm{AC}^0$ &
-  Thm.~\ref{thm:pred-complexity}(i)\\
+no $\tau(\Obs^t)$ contains a nontrivial group (so if aperiodic) &
+  in $\mathrm{AC}^0$ & Thm.~\ref{thm:pred-complexity}(ii)\\
 some $\tau(\Obs^t)$ contains a nontrivial group &
   not in $\mathrm{AC}^0$ & Thm.~\ref{thm:pred-complexity}(ii)\\
 all subgroups solvable & in $\mathrm{ACC}^0$ &
@@ -1253,9 +1288,14 @@ two states.}
 No word is synchronising, and by
 Theorem~\ref{thm:rank-bound} no exact predictor of this process can
 bound its number of states: it must hold unboundedly many distinctions
-forever.  Note that $X_p$ is infinite here, so the Hankel rank of
-Section~\ref{sec:linear} is infinite as well; nothing in this section
-assumed finiteness.
+forever.  The Hankel rank of Section~\ref{sec:linear} is infinite as
+well.  This does not follow from $X_p$ being infinite, since a
+process can have infinitely many predictive states and finite Hankel
+rank.  It holds here because the Hankel entries at the words
+$\mathsf r^i$ and $\mathsf r^j$ are
+$p(\mathsf r^{i+j})=1/(i+j+1)$, the Hilbert matrix, which is
+nonsingular at every size.  Nothing in this section assumed
+finiteness.
 \end{example}
 
 The reset chain and the urn are opposite answers to the same question.
@@ -1639,14 +1679,16 @@ S_{\mathrm{lin}} \arrow[r, hook, "\Lambda"]
   \arrow[dr, two heads, "\alpha"'] &
 \mathcal N\rtimes S_p \arrow[d, two heads, "\pi"] \\
 S_A \arrow[r, two heads, "\Phi"] &
-S_p \arrow[d, two heads, "\sigma"] \\
+S_p \arrow[d, two heads, "\bar\sigma"] \\
 & S_{\mathrm{supp}}
 \end{tikzcd}
 \caption{The tower.  Hooked arrows are embeddings, double-headed
-arrows are surjections, and $\alpha=\pi\circ\Lambda$.  Every exact
-predictor $S_A$ has the right-hand column as forced quotients, and
-the invariants of Sections~\ref{sec:syntactic} and~\ref{sec:congruence}
-see only the middle object.}
+arrows are surjections, $\alpha=\pi\circ\Lambda$, and $\bar\sigma$
+is the monoid map induced by the state map $\sigma$
+(Corollary~\ref{cor:support-tower}).  Every exact predictor $S_A$ has
+$S_p$ and $S_{\mathrm{supp}}$ as forced quotients; the extension
+$\mathcal N\rtimes S_p$ is not a quotient of $S_A$.  The invariants of Sections~\ref{sec:syntactic} and~\ref{sec:congruence}
+see only $S_p$.}
 \label{fig:tower}
 \end{figure}
 
@@ -1678,8 +1720,9 @@ transformations, not predictive states; coarse graining states is a
 different construction.
 
 $\Con(S)$ denotes the set of all congruences on $S$, ordered by
-refinement; the intersection of two congruences is a congruence, and any
-family of congruences has a coarsest common refinement, so $\Con(S)$ is a
+refinement; the intersection of any family of congruences is a
+congruence, which is their meet, and their join is the finest
+congruence containing them all, so $\Con(S)$ is a
 lattice, with bottom the equality relation and top the relation merging
 everything.  The interval $[\kappa,\top]$ consists of the congruences at
 least as coarse as $\kappa$, and the correspondence theorem says these are
@@ -1695,18 +1738,18 @@ $\kappa=\ker\Phi$ and $\kappa'\supseteq\kappa$ the kernel of the
 composite $S_A\to S_p\to S_{\mathrm{supp}}$
 (Corollaries~\ref{cor:quotient} and~\ref{cor:support-tower}).  Then
 \[
-  \Con(S_{\mathrm{supp}})
-  \cong[\kappa',\top]
-  \;\subseteq\;
-  [\kappa,\top]
-  \cong\Con(S_p)
-  \;\subseteq\;
-  \Con(S_A).
+  [\kappa',\top]\;\subseteq\;[\kappa,\top]\;\subseteq\;\Con(S_A),
+  \qquad
+  [\kappa',\top]\cong\Con(S_{\mathrm{supp}}),
+  \qquad
+  [\kappa,\top]\cong\Con(S_p),
 \]
-In particular, if $\Con(S_p)$ is non-distributive then so is
-$\Con(S_A)$: every $M_3$ or $N_5$ sublattice of $\Con(S_p)$ occurs
-inside the interval $[\kappa,\top]$, since an interval is closed under
-meets and joins.
+where the intervals are taken in $\Con(S_A)$ and the isomorphisms are
+of lattices.  In particular, if $\Con(S_p)$ is non-distributive then
+so is $\Con(S_A)$: every $M_3$ or $N_5$ sublattice of $\Con(S_p)$
+corresponds to one inside the interval $[\kappa,\top]$, which is a
+sublattice of $\Con(S_A)$ because an interval is closed under meets
+and joins.
 \end{corollary}
 
 \begin{proof}
@@ -2008,8 +2051,16 @@ $\kappa_{\mathrm{supp}}$: the witness lies strictly below the
 possibility interval and is built entirely from probabilities.  Because $\kappa_{\mathrm{supp}}$ is trivial in Z1R and
 RRXOR, these examples do not test whether a witness built from
 impossibility always descends to the possibility interval.
-Example~\ref{ex:one-zero} lies in the regime where the question is
-open, and we have not computed its congruence lattices.
+Example~\ref{ex:one-zero} does not test it either, although its
+kernel is intermediate: there $\Con(S_p)$ is a chain of four
+congruences and carries no witness.  Its analogue on four symbols
+has $|\Con(S_p)|=7$ with exactly one $M_3$, but
+$\Con(S_{\mathrm{supp}})$ is a chain of three and only one of the
+five elements of the $M_3$ contains $\kappa_{\mathrm{supp}}$.  The
+other four separate updates that the possibility layer identifies,
+so this witness is not built from impossibility.  A test needs a
+process with an intermediate kernel and a witness that its
+impossibility pattern produces, and we do not have one.
 
 So the inherited interval is real, forced, and uninformative in the
 sense that matters here.  It is non-distributive for every first
@@ -2029,11 +2080,16 @@ histories form a canonical machine $\widehat X_{\mathcal I}$ with
 updates $\tau_{a,o}$ and monoid $S_{\mathcal I}$, the
 $\varepsilon$-transducer construction \cite{BarnettCrutchfield2015}.
 Lemma~\ref{lem:descent} and the absorbing dead state are all that
-Sections~\ref{sec:agent}, \ref{sec:support}, \ref{sec:syntactic}
-and~\ref{sec:rank} used, so each of their results holds verbatim for
-any system with state set $Q$ and updates $\delta_{a,o}$ that admits
-a surjection $L:Q\to\widehat X_{\mathcal I}$ with
-$L\circ\delta_{a,o}=\tau_{a,o}\circ L$.
+Sections~\ref{sec:agent}, \ref{sec:support} and~\ref{sec:rank} used,
+and all that Section~\ref{sec:syntactic} used up to
+Theorem~\ref{thm:transport}.  Their results therefore hold, with the
+same proofs, for any system with state set $Q$ and updates
+$\delta_{a,o}$ that admits a surjection
+$L:Q\to\widehat X_{\mathcal I}$ with
+$L\circ\delta_{a,o}=\tau_{a,o}\circ L$.  The complexity results of
+Section~\ref{subsec:parallel} need more: a finite
+$X_{\mathcal I}$ and a definition of what it is to predict an
+interface, which we do not give.
 
 \begin{remark}[What a controller would need]
 \label{rem:controllers}
@@ -2078,10 +2134,11 @@ so when every point is reachable $X_p$ is the set of points and $S_p$
 is the monoid generated by $g_0,g_1$.  We use eight such processes,
 chosen by their monoid, together with two standard ones, Z1R and
 RRXOR \cite{ShaiEtAl2024}.  Table~\ref{tab:a2-lg} lists them; the
-sizes are computed exactly.  The four group processes all satisfy
-the hypothesis of Theorem~\ref{thm:pred-complexity}(ii), by
-enumeration of the sets $\tau(\Obs^t)$, and $A_5$ that of (iii).
-RRXOR does not, and we return to it below.
+sizes are computed exactly.  For each of the four group processes
+some $\tau(\Obs^t)$ contains a nontrivial group, by enumeration, so
+by Theorem~\ref{thm:pred-complexity}(ii) none is predicted in
+$\mathrm{AC}^0$, and $A_5$ satisfies the hypothesis of (iii).  For
+RRXOR no $\tau(\Obs^t)$ does, and we return to it below.
 
 Three of the eight separate two properties that otherwise coincide.  The
 clamped walk and Z1R are aperiodic and also have synchronising words,
@@ -2102,11 +2159,18 @@ and $\{4,5\}$, and inside a component the state is the last symbol.
 Its monoid has $15$ elements, is aperiodic, and has minimum rank $2$:
 no word erases which component was chosen.  Two variants ask for
 more.  In the \emph{four-way} latch the two symbols after the first
-$0$ select one of four such components ($12$ points, $43$ elements,
-minimum rank $4$).  In the \emph{walk} latch the component selected
-is a clamped walk on four points instead of a last-symbol memory
-($10$ points, $71$ elements, minimum rank $2$), so the model has to
-keep the selection and run a computation that depends on it.  In all
+$0$ select one of four such components: on twelve points,
+$g_0=(1,2,4,8,4,4,6,6,8,8,10,10)$ and
+$g_1=(0,3,6,10,5,5,7,7,9,9,11,11)$, with $43$ elements and minimum
+rank $4$.  In the \emph{walk} latch the component selected is a
+clamped walk on four points instead of a last-symbol memory, so the
+model has to keep the selection and run a computation that depends
+on it: on ten points, $g_0=(1,2,3,4,5,5,7,8,9,9)$ and
+$g_1=(0,6,2,2,3,4,6,6,7,8)$, with $71$ elements and minimum rank
+$2$.  The components are $\{2,3,4,5\}$ and $\{6,7,8,9\}$; in each,
+$0$ steps up and $1$ steps down, clamped at the ends.  The size of
+this monoid depends on where each walk is entered and which way it
+runs, so the maps are part of the definition.  In all
 three the start point emits $0$ with probability $\tfrac1{10}$, so
 the selection is made at a random time, and in about $19\%$ of
 sequences later than position $16$.
@@ -2138,7 +2202,14 @@ positions $17$ to $32$, $71$ of the $80$ models of the five
 aperiodic processes have loss below $0.5$, with median $0.012$, and
 the nine exceptions are latched processes at depth $1$; of the $64$
 models of the four group processes $25$ do, with median $0.57$ and
-minimum $0.28$ (Mann--Whitney $p<10^{-16}$).  At positions $33$ to
+minimum $0.28$.  Taken model by model the difference is far from
+chance (Mann--Whitney $p<10^{-16}$), but the models of one process
+are not independent tests of a statement about classes of processes.
+With the nine processes as the units, each summarised by the median
+of its sixteen models, every aperiodic process is below every group
+process (at most $0.02$ against at least $0.37$).  The exact
+two-sided $p$ for that is $2/126\approx0.016$, the smallest value
+five processes against four can give.  At positions $33$ to
 $64$ no group model is below $0.73$ and the median is $1.08$: at four
 times the trained length the group models are no better than ignoring
 the input.  RRXOR, whose monoid contains $\mathbb Z_3$, behaves like
@@ -2207,8 +2278,8 @@ distinguishable at either unseen range (Mann--Whitney $p>0.2$ in all
 six comparisons; at depth $1$ and positions $17$ to $32$ the $A_5$
 models are worse, $p=0.01$).  Second, depth does not buy length.
 For $S_3$, $S_4$ and $A_5$, depth lowers the loss at positions $17$
-to $32$, from between $0.7$ and $1.0$ at depth $1$ to between $0.3$
-and $0.45$ at depth $6$, but not at positions $33$ to $64$; for
+to $32$, from between $0.72$ and $1.02$ at depth $1$ to between
+$0.32$ and $0.44$ at depth $6$, but not at positions $33$ to $64$; for
 $\mathbb Z_2\times\mathbb Z_3$ it does neither.  Neither observation contradicts
 Corollary~\ref{cor:transformers}, which is asymptotic and concerns
 what can be expressed, not what training finds; at these lengths
@@ -2219,15 +2290,16 @@ Nor is the line that training respects a circuit class.  The monoid
 of RRXOR contains $\mathbb Z_3$, but enumeration shows that no
 $\tau(\Obs^t)$ contains a non-trivial group: the group is a phase
 clock whose elements are told apart by the length of the word, as in
-Example~\ref{ex:free-predictor}.  So
-Theorem~\ref{thm:pred-complexity}(ii) does not apply, and RRXOR can
-in fact be predicted in $\mathrm{AC}^0$.  Whether a phase is
+Example~\ref{ex:free-predictor}.  So by
+Theorem~\ref{thm:pred-complexity}(ii) RRXOR is predicted in
+$\mathrm{AC}^0$.  A circuit is easy to describe: whether a phase is
 consistent with a history is a conjunction over the positions where
 that phase puts an exclusive-or, and the predictive state is a
 function of the set of consistent phases, the length modulo three and
 the last two symbols.  Yet the RRXOR models fail beyond the trained
-length like those of the groups.  What the data track is aperiodicity
-of $S_p$, and not the complexity of exact prediction.
+length like those of the groups.  In this one process, what the data
+track is aperiodicity of $S_p$, and not the complexity of exact
+prediction.
 
 The aperiodic case has its own limit.  For the clamped walk the loss
 at positions $33$ to $64$ falls steadily with depth, to $0.06$.  For
@@ -2316,10 +2388,12 @@ $\mathbb Z_2\times\mathbb Z_3$ at depth $6$, an automaton whose
 clusters are predictive states (purity at least $0.98$) and whose
 transition monoid has exactly $|S_p|$ elements, in every seed.  For
 $S_4$ and for the latched process this holds in two seeds of four,
-and for the other processes in none.  So
-$S_p$ is present in these networks in the sense the theory requires,
-as the monoid of the update that the computed function induces on
-states, and not as a represented quantity.  We did not run
+and for the other five processes in none.  So where the extraction
+succeeds, which is in every seed for three of the ten processes,
+$S_p$ is present in the sense the theory requires, as the monoid of
+the update that the computed function induces on states.  For the
+other processes this was not shown.  In none is it a represented
+quantity.  We did not run
 interventions on an element subspace, because the readouts found no
 such subspace to intervene on.
 
@@ -2355,6 +2429,12 @@ distinct elements among chunks of the length used.}
 
 \paragraph{Limits.}
 The networks are small, and the longest trained length is $64$.
+The comparisons between classes rest on few processes: five
+aperiodic against four groups.  That solvable and non-solvable
+groups are not distinguishable rests on one non-solvable group,
+$A_5$, and that the data track aperiodicity and not a circuit class
+rests on RRXOR alone.  The statement about aperiodic processes holds
+from depth $2$; at depth $1$ the three latched processes fail.
 The processes with no synchronising word all latch once: what no word erases is chosen at one random time and
 never changes afterwards.  The argument above forces a transient
 part of this kind on any such aperiodic process, so the experiment
@@ -2378,10 +2458,10 @@ the state labelling.  For finite predictors its subgroups, its
 aperiodicity and its group complexity are forced, with the bounds
 attained.  For predictors with no recurrent state the same algebra
 fixes the circuit class of exact prediction.  In a small experiment,
-transformers trained on short histories kept predicting on longer
-ones only when $S_p$ was aperiodic, whether or not the process had a
-synchronising word, and with no difference between solvable and
-non-solvable groups.  The rank profile bounds
+transformers of depth two or more trained on short histories kept
+predicting on longer ones only when $S_p$ was aperiodic, whether or
+not the process had a synchronising word, and with no difference
+between the solvable groups and the one non-solvable group tested.  The rank profile bounds
 forced memory word by word, and subgroups sit at rank levels that
 bound them.  Around $S_p$ sit a possibility quotient and a likelihood
 extension that none of these invariants see, and the reset chains and
@@ -2412,10 +2492,11 @@ finite-state process whose observer synchronises asymptotically
 \cite{TraversCrutchfield2011b}, a predictor reading a bounded window
 can be accurate on most histories without composing anything, so we
 expect that the algebra is not forced on such predictors as stated,
-and we do not know the right weakening.  Whether an impossibility-built congruence
-witness always descends to the possibility layer, testable in the
-regime $\bot\subsetneq\kappa_{\mathrm{supp}}\subsetneq\top$ of
-Example~\ref{ex:one-zero} (Section~\ref{subsec:witnesses}).  A
+and we do not know the right weakening.  Whether a congruence witness built from impossibility always
+descends to the possibility layer.  A test needs a process with
+$\bot\subsetneq\kappa_{\mathrm{supp}}\subsetneq\top$ that carries
+such a witness, and Example~\ref{ex:one-zero} and its four-symbol
+analogue do not (Section~\ref{subsec:witnesses}).  A
 criterion separating congruence obstructions that block genuine
 decompositions of the monoid from those that are counting artefacts;
 congruence permutability is the natural candidate

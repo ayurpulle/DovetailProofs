@@ -15,6 +15,7 @@ and their predictive monoids, and the training and readout code.
 | `monoidprobe.py` | Readouts of monoid elements and predictive states from the residual stream |
 | `a2report.py` | Tables and the length-generalisation figure |
 | `equallength.py` | Whether the elements of words of one length contain a non-trivial group |
+| `congruence.py` | Congruence lattices of small monoids and the possibility quotient (Example 4.5 and Section 9.4) |
 
 The exact modules need only the standard library. Training needs PyTorch.
 

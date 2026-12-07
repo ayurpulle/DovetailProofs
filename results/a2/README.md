@@ -17,6 +17,10 @@ Short answers, for these models:
    synchronising word (`act_latch`, `act_latch4`, `act_latchwalk`) generalise like the other
    aperiodic ones from depth 2.
 
+Each of two of these statements rests on one process: "solvable or not does not matter" on A5,
+and "aperiodicity, not circuit class" on RRXOR. The aperiodic result holds from depth 2; at depth 1
+the three latched processes fail.
+
 This is length generalisation only. Nothing here measures grokking.
 
 ## Setup
@@ -62,6 +66,10 @@ Median over seeds at positions 1-16 (trained) / 17-32 / 33-64:
 - At positions 17-32, 71 of the 80 aperiodic models are below 0.5 (median 0.012); the nine
   exceptions are latched processes at depth 1. Of the 64 group models, 25 are (median 0.57,
   minimum 0.28). Mann-Whitney p < 1e-16.
+  That p treats the 144 models as independent, and the claim is about classes of processes. With
+  the nine processes as units (median of each one's 16 models), every aperiodic process is below
+  every group process (at most 0.02 against at least 0.37): exact two-sided p = 2/126 = 0.016, the
+  smallest value five against four can give.
 - **The three latched processes have no reset word and generalise anyway.** From depth 2, 34 of
   their 36 models are below 0.1 at positions 33-64 and 12 are below 0.01; the other two are at
   0.22 and 0.36. At depth 1 all three fail (median 0.55 to 0.83 at positions 17-32).
